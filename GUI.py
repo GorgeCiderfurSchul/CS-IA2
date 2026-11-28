@@ -18,118 +18,58 @@ trig_functions_degrees = {
     "ctan": lambda x: sympy.cot(x * sympy.pi / 180)
 }
 
-trig_functions = {
+trig_functions_radians = {
     "sin": sympy.sin,
     "cos": sympy.cos,
     "tan": sympy.tan,
     "ctan": sympy.cot
 }
+
+trig_functions = trig_functions_radians
+
 transformations = (standard_transformations + (implicit_multiplication_application,) + (convert_xor,))
 
-
 def solve_expression(unsolved_expression):
-    angle_unit = session.get("angle_unit", "radians")
     try:
-        if angle_unit == "degrees":
-            expression = parse_expr(unsolved_expression, local_dict=trig_functions_degrees, transformations=transformations)
-        else:
-            expression = parse_expr(unsolved_expression, local_dict=trig_functions, transformations=transformations)
-
+        expression = parse_expr(unsolved_expression, local_dict=trig_functions, transformations=transformations)
         return str(expression.evalf())
 
     except (SyntaxError, NameError) as error:
         print(error)
 
-
-def retrieve_expression():
-    unsolved_expression = request.form.get("expression", "")
-    return unsolved_expression
-
-
-def retrieve_graph():
-    graph_equation = request.form.get("graph_equation", "")
-    try:
-        graph_equation = parse_expr(graph_equation, transformations=transformations)
-    except (SyntaxError, NameError, TypeError) as error:
-        print(error)
-    x_label = request.form.get("x_label_input") or "X"
-    y_label = request.form.get("y_label_input") or "Y"
-    x_range = request.form.get("x_range_input") or "-10.0, 10.0"
-    step = request.form.get("x_step_input") or "0.1"
-    color = request.form.get("color_select)") or "Blue"
-    return graph_equation, x_label, y_label, x_range, step, color
-
-
-def retrieve_equation():
-    unsolved_equation = request.form.get("input_equation_solver", "")
-    try:
-        transformed_equation = parse_expr(unsolved_equation, transformations=transformations)
-    except (SyntaxError, NameError) as error:
-        print(error)
-    arguments = request.form.get("arg_input", "")
-    return transformed_equation, arguments
-
-
 def solve_equation(unsolved_equation, args):
-    # clean_args = args.replace(",", "")
-    sympy_args = sympy.symbols(args)
-    solved_equation = sympy.solve(sympy.sympify(unsolved_equation), sympy_args)
+    left, right = unsolved_equation.split("=")
+    try:
+        equation = sympy.Eq(sympy.parse_expr(left, local_dict=trig_functions, transformations=transformations),
+                            sympy.parse_expr(right, local_dict=trig_functions, transformations=transformations))
+        args = args.replace(",", "").replace(" ", "")
+
+        if len(equation.free_symbols) == 1 or args == "":
+            sympy_args = list(equation.free_symbols)
+
+        elif len(args) == 1:
+            sympy_args = [sympy.symbols(args)]
+        else:
+            sympy_args = list(sympy.symbols(args))
+        # NEEDS ADDITIONAL WORK TO CHECK IF THERE'S MORE THAN ONE SOLUTION
+        if len(sympy.solve((equation), sympy_args)) > 1:
+            solved_equation = sympy.solve((equation), sympy_args)
+
+        else:
+            equation = equation.evalf()
+            solved_equation = sympy.solve((equation), sympy_args)
+
+    except (SyntaxError, NameError, TypeError, AttributeError) as error:
+        return str(error)
+
+
     # testing block
-    print(args)
-    print(sympy_args)
-    print(solved_equation)
-    print(str(solved_equation))
-    return str(solved_equation)
+    print(f"Initial args are:{args}")
+    print(f"Sympy args are: {sympy_args}")
+    print(str(f"Sliced: {str(solved_equation).strip('[]')}"))
+    print(type(solved_equation))
 
-
-GUI = Flask(__name__)
-GUI.secret_key = "Calc-short-for-calculator"
-
-
-@GUI.route("/", methods=["GET", "POST"])
-def return_equation():
-    solved_expression = ""
-    angle_unit = session.get("angle_unit", "radians")
-    plot_url = ""
-    solved_equation = ""
-    # for all requests
-    if request.method == "POST":
-
-        # for solved expression
-        if request.form.get("expression_button") == "default_expression_request":
-            unsolved_expression = retrieve_expression()
-            if unsolved_expression != "":
-                solved_expression = solve_expression(unsolved_expression)
-
-        # for angle unit switch
-        if request.form.get("angle_unit") == "angle_unit_request":
-            print("Before:", session.get("angle_unit", "radians"))
-            if angle_unit == "radians":
-                angle_unit = "degrees"
-            else:
-                angle_unit = "radians"
-
-            session["angle_unit"] = angle_unit
-            print("After:", session.get("angle_unit", "radians"))
-        # for graph
-        if request.form.get("graph") == "graph_request":
-            graph_equation, x_label, y_label, x_range, step, color = retrieve_graph()
-
-            if graph_equation != "":
-                plot_url = graph(graph_equation, x_label, y_label, x_range, step, color)
-        # for equation solver
-        if request.form.get("equation_solver_button") == "equation_solver_request":
-            unsolved_equation, args = retrieve_equation()
-
-            if unsolved_equation != "":
-                solved_equation = solve_equation(unsolved_equation, args)
-
-    return render_template("flask_test.html",
-                           solved_expression=solved_expression,
-                           angle_unit=angle_unit,
-                           plot_url=plot_url,
-                           solved_equation=solved_equation)
-
+    return str(solved_equation).strip('[]')
 
 def graph(graph_equation, x_label, y_label, x_range, step, color):
     # Create the graph
@@ -167,21 +107,38 @@ def graph(graph_equation, x_label, y_label, x_range, step, color):
     ax.axhline(y=0, color="black", linewidth=1)
     # vertical axis (x-axis)
     ax.axvline(x=0, color="black", linewidth=1)
-
+    # turning gridlines on
     ax.grid(True)
     # Creating buffer in memory that can store strings of svg formulas for graph
     image_buffer = io.StringIO()
-
     # Converting image into SVG format
     fig.savefig(image_buffer, format="svg", bbox_inches="tight")
-
     # Retrieving the data of image from memory and saving it as a string into data
     data = base64.b64encode(image_buffer.getvalue().encode("utf-8")).decode("ascii")
-
     # Embedding image into url to use in HTML file
     plot_url = f"data:image/svg+xml;base64,{data}"
     return plot_url
 
+GUI = Flask(__name__)
+GUI.secret_key = "Calc-short-for-calculator"
+@GUI.route("/", methods=["GET", "POST"])
+def render_page():
+    return render_template("flask_test.html")
+
+@GUI.route("/angle_switch", methods=["POST"])
+def angle_switch():
+    angle_unit = request.get_json().get("angle_unit", "") or ""
+    global trig_functions
+
+    if angle_unit == "radians":
+        trig_functions = trig_functions_degrees
+        angle_unit = "degrees"
+
+    elif angle_unit == "degrees":
+        trig_functions = trig_functions_radians
+        angle_unit = "radians"
+
+    return jsonify({"angle_unit": str(angle_unit)})
 
 @GUI.route("/expression_calculator", methods=["POST"])
 def expression_calculator():
@@ -189,7 +146,6 @@ def expression_calculator():
         expression = (request.get_json()).get("expression", "") or ""
         solved_expression = solve_expression(expression)
         print(solved_expression)
-        print(type(solved_expression))
         return jsonify({"solved_expression": str(solved_expression)})
 
     except (KeyError, TypeError, ValueError) as error:
@@ -213,7 +169,7 @@ def equation_solver():
 def return_graph():
     try:
         unparsed_graph_equation = request.get_json().get("graph_equation", "") or ""
-        graph_equation = parse_expr(unparsed_graph_equation, local_dict=trig_functions_degrees, transformations=transformations)
+        graph_equation = parse_expr(unparsed_graph_equation, local_dict=trig_functions, transformations=transformations)
         graph_color = request.get_json().get("graph_color", "") or ""
 
         graph_options = request.get_json().get("graph_options", "") or ""
