@@ -33,7 +33,7 @@ body {
     margin: 10px;
 }
 
-.equation-solver #equation_solver_display {
+.equation-solver #equation_solver_input {
     width: 300px;
     height: 40px;
 }

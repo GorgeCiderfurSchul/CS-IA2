@@ -18,6 +18,17 @@ window.onclick = function(event) {
   }
 };
 
+// for all requests to Python
+async function sendRequest(route, value) {
+  const response = await fetch(route, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(value)
+  });
+
+  return await response.json();
+}
+
 // for numpad
 const numpadBtns = document.querySelectorAll(".num-pad button");
 const expressionInput = document.getElementById("expression_input");
@@ -25,15 +36,15 @@ const expressionInput = document.getElementById("expression_input");
 numpadBtns.forEach(button => {
   button.addEventListener("click", function() {
       expressionInput.value += this.dataset.value;
+      updateExpression()
   });
 });
-console.log(numpadBtns);
-
 
 // for expression
 let timeout;
+expressionInput.addEventListener("input", updateExpression)
 
-expressionInput.addEventListener("input", async function() {
+async function updateExpression() {
   clearTimeout(timeout);
   timeout = setTimeout(async function () {
     const expression = expressionInput.value;
@@ -42,59 +53,47 @@ expressionInput.addEventListener("input", async function() {
       document.getElementById("solved_expression").textContent = "";
       return;
     }
-    console.log(expression)
 
-    const response = await fetch("/expression_calculator", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({expression: expression})
-    });
-
-    const data = await response.json();
+    console.log(expression);
+    const data = await sendRequest("/expression_calculator", {expression: expression});
     console.log(data.solved_expression);
     document.getElementById("solved_expression").textContent = data.solved_expression;
   }, 300);
-});
+}
 
 
 // for equation
-const equationInput = document.getElementById("equation_solver_input")
-const solveBtn = document.getElementById("equation_solver_button")
-const equationArgs = document.getElementById("args_for_equation_solver")
+const equationInput = document.getElementById("equation_solver_input");
+const solveBtn = document.getElementById("equation_solver_button");
+const equationArgs = document.getElementById("args_for_equation_solver");
 
-solveBtn.addEventListener("click", function() {
+solveBtn.addEventListener("click", solveEquation)
+
+async function solveEquation() {
   const equation = equationInput.value;
   const args = equationArgs.value;
-  if (equation.trim() === "" || args.trim() === "") {
+  if (equation.trim() === "") {
       document.getElementById("solved_equation").textContent = "";
       return;
   }
 
-  const response = fetch("/equation_solver", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({equation: equation, args: args})
-  });
-
-  const data = response.json;
+  const data = await sendRequest("/equation_solver", {equation: equation, args: args})
   console.log(data.solved_equation);
   document.getElementById("solved_equation").textContent = data.solved_equation;
-});
-
+}
 
 // for graph
 const graphInput = document.getElementById("graph_equation_input");
-// const graphBtn = document.getElementById("graph_button");
 const graphOptions = document.querySelectorAll(".option-list input");
 const graphColor = document.getElementById("graph_color");
 
+graphColor.addEventListener("change", updateGraph);
+console.log(graphOptions);
+
 graphInput.addEventListener("input", updateGraph);
 graphOptions.forEach(input => {
-  input.addEventListener("input", updateGraph)
+  input.addEventListener("input", updateGraph);
 });
-graphColor.addEventListener("change", updateGraph);
-
-console.log(graphOptions);
 
 async function updateGraph() {
   clearTimeout(timeout);
@@ -110,16 +109,23 @@ async function updateGraph() {
     }
 
     graphOptions.forEach(input => {
-      options.push({id: input.id, value: input.value})
+      options.push({id: input.id, value: input.value});
     });
 
-    const response = await fetch("/graph", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({graph_equation: graphEquation, graph_color: color, graph_options: options})
-    });
-
-    const data = await response.json();
+    const data = await sendRequest("/graph", {graph_equation: graphEquation, graph_color: color, graph_options: options})
     document.getElementById("plot_url").src = data.plot;
   }, 500);
 }
+
+// for angle unit change
+const angleBtn = document.getElementById("angle_button");
+angleBtn.addEventListener("click", updateAngle);
+
+async function updateAngle() {
+  const angle_unit = angleBtn.textContent;
+  const data = await sendRequest("/angle_switch", {angle_unit: angle_unit})
+  console.log(data.angle_unit);
+  angleBtn.textContent = data.angle_unit;
+}
+
+
