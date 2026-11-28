@@ -12,10 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
-
 <body>
     <h1>Physics Calculator</h1>
-
     <header class="settings-panel">
         <nav>
             <div class="dropdown">
@@ -28,10 +26,8 @@
                             <button id="significantBtn">Significant figures</button>
                         </div>
                     </div>
-                    <button type="button">wow, another example button</button>
-                    <form action="{{ url_for('return_equation')  }}" method="post">
-                        <button id="angle-unit-button" type="submit" name="angle_unit" value="angle_unit_request">{{ angle_unit }}</button>
-                    </form>
+                        <button type="button">wow, another example button</button>
+                        <button id="angle_button">radians</button>
                 </div>
             </div>
         </nav>
@@ -39,21 +35,17 @@
 
     <p>Testing paragraph</p>
     <div class="expression-solver">
-        <form action="{{ url_for('return_equation')  }}" method="post">
-
-            <label for="expression_input"></label>
+        <label for="expression_input"></label>
 
         <!--id attribute - ties an input to the label; name attribute - adds a name by which input can be retrieved-->
 
-            <input
-                    type="text"
-                    id="expression_input"
-                    name="expression"
-                    placeholder="Enter your expression"
-            >
-            <button type="submit" name="expression_button" value="default_expression_request">Calculate</button>
-            <label id="solved_expression">{{solved_expression}}</label>
-        </form>
+        <input
+                type="text"
+                id="expression_input"
+                name="expression"
+                placeholder="Enter your expression"
+        >
+        <label id="solved_expression">{{solved_expression}}</label>
         <div class="num-pad">
             <Button id="num-0" type="button" data-value="0">0</Button>
             <Button id="num-1" type="button" data-value="1">1</Button>
@@ -96,91 +88,81 @@
                 </div>
             </div>
         </div>
-        <form action="{{ url_for('return_equation')  }}" method="post">
-            <label for="equation_solver_input"></label>
-            <input
-            type="text"
-            id="equation_solver_input"
-            name="input_equation_solver"
-            placeholder="Enter your equation"
-            >
-            <label for="args_for_equation_solver"></label>
-            <input
+        <br>
+        <label for="equation_solver_input"></label>
+        <input
+                type="text"
+                id="equation_solver_input"
+                name="input_equation_solver"
+                placeholder="Enter your equation"
+        >
+        <label for="args_for_equation_solver"></label>
+        <input
                 type="text"
                 id="args_for_equation_solver"
                 name="arg_input"
                 placeholder="x, y, a, b"
-                >
-            <button type="submit" name="equation_solver_button" id="equation_solver_button" value="equation_solver_request">Solve</button>
-            <label>{{solved_equation}}</label>
-        </form>
+        >
+        <button name="equation_solver_button" id="equation_solver_button" value="equation_solver_request">Solve</button>
+        <label id="solved_equation"></label>
     </div>
     <div class="graph">
         <h2>Graph</h2>
         <p>Another testing paragraph</p>
-        <form name="graph_form" action="{{ url_for('return_equation')  }}" method="post">
-
-            <label for="graph_equation_input">
-                f(x)=
-            </label>
-
-            <input
-                    id="graph_equation_input"
-                    type="text"
-                    name="graph_equation"
-                    placeholder="Enter your graph equation"
-                    >
-
-            <button id="graph_button" type="submit" name="graph" value="graph_request">Graph</button>
-
-            <h3>Optional settings</h3>
-            <ul class="option-list">
-                <li>
-                    <label for="x_label">X label </label>
-                    <input
+        <label for="graph_equation_input">f(x)=</label>
+        <input
+                id="graph_equation_input"
+                type="text"
+                name="graph_equation"
+                placeholder="Enter your graph equation"
+        >
+        <h3>Optional settings</h3>
+        <ul class="option-list">
+            <li>
+                <label for="x_label">X label </label>
+                <input
                         id="x_label"
                         type="text"
                         name="x_label_input"
-                        >
-                </li>
-                <li>
-                    <label for="y_label">Y label </label>
-                    <input
+                >
+            </li>
+            <li>
+                <label for="y_label">Y label </label>
+                <input
                         id="y_label"
                         type="text"
                         name="y_label_input"
-                        >
-                </li>
-                <li>
-                    <label for="x_range">Range of x </label>
-                    <input
+                >
+            </li>
+            <li>
+                <label for="x_range">Range of x </label>
+                <input
                         id="x_range"
                         type="text"
                         name="x_range_input"
                         placeholder="-10.0, 10.0"
-                        >
-                </li>
-                <li><label for="x_step">Step size </label>
-                    <input
+                >
+            </li>
+            <li>
+                <label for="x_step">Step size </label>
+                <input
                         id="x_step"
                         type="text"
                         name="x_step_input"
                         placeholder="0.1"
-                        >
-                </li>
-                <li>
-                    <label for="color">Line color</label>
-                    <select name="color_select" id="graph_color">
-                        <option value="blue">Blue</option>
-                        <option value="red">Red</option>
-                        <option value="green">Green</option>
-                        <option value="black">Black</option>
-                        <option value="orange">Orange</option>
-                    </select>
-                </li>
-            </ul>
-
-        </form>
+                >
+            </li>
+            <li>
+                <label for="graph_color">Line color</label>
+                <select name="color_select" id="graph_color">
+                    <option value="blue">Blue</option>
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                    <option value="black">Black</option>
+                    <option value="orange">Orange</option>
+                </select>
+            </li>
+        </ul>
         <img id="plot_url" src="{{ plot_url }}" alt="" style="max-width: 100%; height: auto">
     </div>
 </body>
