@@ -109,15 +109,20 @@
     <div class="graph">
         <h2>Graph</h2>
         <p>Another testing paragraph</p>
-        <label for="graph_equation_input">f(x)=</label>
-        <input
-                id="graph_equation_input"
-                type="text"
-                name="graph_equation"
-                placeholder="Enter your graph equation"
-        >
+        <ul class="graph_equation_input_list" id="graph_input_list">
+            <li>
+                <label for="graph_equation_input">f(x)=</label>
+                <input
+                    id="graph_equation_input"
+                    type="text"
+                    name="graph_equation"
+                    placeholder="Enter your graph equation"
+                    class="graph_equation_input"
+                >
+            </li>
+        </ul>
         <h3>Optional settings</h3>
-        <ul class="option-list">
+        <ul class="graph-option-list">
             <li>
                 <label for="x_label">X label </label>
                 <input

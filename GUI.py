@@ -1,3 +1,4 @@
+# python -m flask --app GUI:GUI run --debug
 import sympy
 import matplotlib.pyplot as plt
 import numpy as np
@@ -71,34 +72,37 @@ def solve_equation(unsolved_equation, args):
 
     return str(solved_equation).strip('[]')
 
-def graph(graph_equation, x_label, y_label, x_range, step, color):
+def graph(graph_equations, x_label, y_label, x_range, step, color):
     # Create the graph
     fig = Figure()
     ax = fig.subplots()
-
+    
     x_range_start = float(x_range.split(",")[0])
     x_range_stop = float(x_range.split(",")[1])
+    error_type = ""
     try:
         # detect x symbols in equation
         x = sympy.symbols("x")
-        y = sympy.sympify(graph_equation)
-
+        
         # create a list for range of graph from 0.0 to 10.0 with step 0.1
         x_values = np.arange(x_range_start, x_range_stop + float(step), float(step))
-        # substitute equation for each x value
-        y_values = [float(y.subs(x, value)) for value in x_values]
-        error_type = ""
-
+        
+        for equation in graph_equations:
+            y = parse_expr(equation, local_dict=trig_functions, transformations=transformations)
+            # substitute equation for each x value
+            y_values = [float(y.subs(x, value)) for value in x_values]
+            
+            ax.plot(x_values, y_values, color)
+            
     except (ValueError, NameError, SyntaxError, TypeError, sympy.SympifyError) as error:
         error_type = error
+    
     except:
-        error_type = "Something went wrong, and I don't know what :("
+        error_type = f"Something went wrong, and I don't know what :( Here's error: {error}"
 
     if error_type != "":
         print(error_type)
         return error_type
-
-    ax.plot(x_values, y_values, color)
 
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
@@ -168,11 +172,11 @@ def equation_solver():
 @GUI.route("/graph", methods=["POST"])
 def return_graph():
     try:
-        unparsed_graph_equation = request.get_json().get("graph_equation", "") or ""
-        graph_equation = parse_expr(unparsed_graph_equation, local_dict=trig_functions, transformations=transformations)
-        graph_color = request.get_json().get("graph_color", "") or ""
-
-        graph_options = request.get_json().get("graph_options", "") or ""
+        data = request.get_json()
+        graph_equation_list = data.get("graph_equations", []) or []
+        graph_color = data.get("graph_color", "") or ""
+        graph_options = data.get("graph_options", []) or []
+        
         x_label = graph_options[0]["value"] or "X"
         y_label = graph_options[1]["value"] or "Y"
         x_range = graph_options[2]["value"] or "-10.0, 10.0"
@@ -180,8 +184,10 @@ def return_graph():
 
         print(graph_options)
         print(x_label, y_label, x_range, step)
-
-        plot = graph(graph_equation, x_label, y_label, x_range, step, graph_color)
+    
+        
+        plot = graph(graph_equation_list, x_label, y_label, x_range, step, graph_color)
+            
         return jsonify({"plot": plot})
     except (KeyError, TypeError, ValueError) as error:
         print(error)

@@ -41,20 +41,20 @@ body {
     width: 100px;
     height: 25px;
 }
-.graph ul {
+.graph-option-list ul {
     list-style-type: none;
     padding-left: 0;
     display: grid;
     gap: 10px;
 }
 
-.graph li {
+.graph-option-list li  {
     display: grid;
     grid-template-columns: 120px 200px;
     align-items: center;
 }
 
-.graph li input, .graph li select {
+.graph-option-list li input, .graph li select {
     width: 100%;
     box-sizing: border-box;
 }
@@ -64,13 +64,28 @@ body {
     box-sizing: border-box;
 }
  */
-.graph li select {
+.graph-option-list li select #graph_color {
     padding-top: 3px;
     padding-bottom: 3px;
+    box-sizing:border-box;
 }
 
 .graph input {
     font-family: "Saira", sans-serif;
+}
+
+.graph_equation_input_list {
+    list-style-type: decimal;
+    width: 500px;
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid black;
+    padding: 10px 30px;
+}
+
+.graph_equation_input_list input {
+    width: 90%;
+    height: 20px;
 }
 
 /*dropdown list button*/

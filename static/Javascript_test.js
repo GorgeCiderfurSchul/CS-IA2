@@ -25,7 +25,6 @@ async function sendRequest(route, value) {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(value)
   });
-
   return await response.json();
 }
 
@@ -83,36 +82,92 @@ async function solveEquation() {
 }
 
 // for graph
-const graphInput = document.getElementById("graph_equation_input");
-const graphOptions = document.querySelectorAll(".option-list input");
+const graphList = document.getElementById("graph_input_list")
+const graphInputs = document.querySelectorAll(".graph_equation_input_list input");
+
+const graphOptions = document.querySelectorAll(".graph-option-list input");
 const graphColor = document.getElementById("graph_color");
 
-graphColor.addEventListener("change", updateGraph);
 console.log(graphOptions);
 
-graphInput.addEventListener("input", updateGraph);
+// to plot more than 1 graph
+function addGraphInput() {
+  const newLi = document.createElement("li")
+  const newInput = document.createElement("input");
+  const newLabel = document.createElement("label")
+  let i = document.querySelectorAll(".graph_equation_input").length + 1;
+  
+  newLabel.innerHTML = "f(x)=";
+  newLabel.classList.add("graph_equation_input");
+  newLabel.id = `graph_label_${i}`;
+  
+  newInput.type = "text";
+  newInput.id = `graph_input_${i}`
+  newInput.placeholder = "Enter your graph equation";
+  newInput.classList.add("graph_equation_input");
+  
+  newLabel.htmlFor = newInput.id;
+
+  newInput.addEventListener("input", updateGraph);
+  
+  newInput.addEventListener("keyup", function(event) {
+    if (event.key == "Enter") {
+      addGraphInput();
+    }
+  });
+  newLi.appendChild(newLabel);
+  newLi.appendChild(newInput);
+  graphList.appendChild(newLi);
+  
+  newInput.focus();
+}
+
+// adds input listeners to initial equation field
+graphInputs.forEach(input => {
+    input.addEventListener("input", updateGraph);
+
+    input.addEventListener("keyup", function(event) {
+        if (event.key === "Enter") {
+            addGraphInput();
+        }
+    });
+});
+
+
+// adds event listeners to graph options
 graphOptions.forEach(input => {
   input.addEventListener("input", updateGraph);
 });
 
+// adds event listener to graph color
+graphColor.addEventListener("change", updateGraph);
+
 async function updateGraph() {
   clearTimeout(timeout);
   timeout = setTimeout(async function() {
-
-    const graphEquation = graphInput.value;
-    const color = graphColor.value;
+    const graphEquations = [];
     const options = [];
+    const color = graphColor.value;
+    const graphInputs = document.querySelectorAll(".graph_equation_input_list input");
+    
+    graphInputs.forEach(input => {
+      if (input.value.trim() !== "") {
+        graphEquations.push(input.value);
+      }
+    });
 
-    if (graphEquation.trim() === "") {
-          document.getElementById("plot_url").src = "";
-          return;
+    if (graphEquations.length === 0) {
+      document.getElementById("plot_url").src = "";
+      console.log("graphEquations list is empty")
+      return;
     }
 
     graphOptions.forEach(input => {
       options.push({id: input.id, value: input.value});
     });
-
-    const data = await sendRequest("/graph", {graph_equation: graphEquation, graph_color: color, graph_options: options})
+    console.log(options)
+    const data = await sendRequest("/graph", {graph_equations: graphEquations, graph_color: color, graph_options: options});
+    
     document.getElementById("plot_url").src = data.plot;
   }, 500);
 }
@@ -128,4 +183,13 @@ async function updateAngle() {
   angleBtn.textContent = data.angle_unit;
 }
 
+graphInput.addEventListener("keyup", function(event){
+  if (event.key == "Enter") {
+    addInput
+  }
+});
+
+function addInput() {
+
+}
 
